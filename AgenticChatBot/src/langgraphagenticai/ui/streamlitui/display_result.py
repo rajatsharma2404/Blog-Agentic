@@ -39,12 +39,31 @@ class DisplayResultStreamlit:
             res = self.graph.invoke(initial_state)
 
             for message in res["messages"]:
+                
+                # Tool Message code for developer tools
+                # if isinstance(message, ToolMessage):
+                #     with st.chat_message("assistant"):
+                #         st.write("🔧 Tool used:")
+                #         st.write(message.content)
 
-                if isinstance(message, ToolMessage):
+                if isinstance(message, AIMessage) and message.content:
                     with st.chat_message("assistant"):
-                        st.write("🔧 Tool used:")
                         st.write(message.content)
 
-                elif isinstance(message, AIMessage) and message.content:
-                    with st.chat_message("assistant"):
-                        st.write(message.content)
+
+        elif self.usecase == "AI News":
+            frequency = self.user_message
+            with st.spinner("Fetching and summarizing news ... I"):
+                result = self.graph.invoke({"messages": [HumanMessage(content=frequency.lower())]})
+                try:
+                # Read the markdown file
+                    AI_NEWS_PATH = f"./AINews/{frequency.lower() }_summary.md"
+                    with open(AI_NEWS_PATH, "r") as file:
+                        markdown_content = file.read()
+
+                    #.Display the markdown content in.Streamlit
+                    st.markdown(markdown_content, unsafe_allow_html=True)
+                except FileNotFoundError:
+                    st.error(f"News Not Generated or File not found: {AI_NEWS_PATH}")
+                except Exception as e:
+                    st.error(f"An error occurred: {str(e)}")
